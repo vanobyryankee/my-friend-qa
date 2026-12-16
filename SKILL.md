@@ -68,8 +68,8 @@ description: My Friend QA — autonomous visual, UX, geometry, contrast, localiz
 1. **Сними свежий скриншот** (целевые вьюпорты / `clip` для динамики и звука).
 2. **Запусти анализатор** (если в `<папка_скилла>/memory/env.json` указан `python_exe` — запускай им без `-I` для `.venv`, иначе `python -I` / `python3`; в read-only среде добавь `--json-only`):
    `<python_cmd> "<папка_скилла>/tools/ui_grid_overlay.py" "<shot.png>" --zones --out-dir "<run_dir>"` (где `<папка_скилла>` — каталог, откуда прочитан этот `SKILL.md`).
-   На «После» добавь `--diff "<before_or_baseline.png>"`; на спорных шкалах/кнопках/слотах — `--box x,y,w,h:label`. Если `env.json` в `degraded_missing_deps` или Python/библиотек нет — один раз перепроверь `--self-check`; при недоступности пиши в `[ФАКТЫ]` `DEGRADED (только глазами; замеры выключены)` и **НИКОГДА не выдумывай `%`/WCAG/SSIM**.
-3. **Открой глазами (`read_file`)** оригинал, `_grid.png`, все `_crop_*` (включая `_crop_corner_*`) и `_diff.png`.
+   На «После» добавь `--diff "<before_or_baseline.png>"`; на спорных шкалах/кнопках/слотах — `--box x,y,w,h:label`. Для видео, анимаций, переходов и игровых клипов (`clip`/`.mp4`/`.webm` или папка кадров) запускай `<python_cmd> "<папка_скилла>/tools/video_motion_qa.py" "<clip.mp4>" --out-dir "<run_dir>"` (или `--json-only`), открой `<stem>_filmstrip.png` глазами и проверь `alerts`, `mid_motion_freeze_ms`, `flicker_events`, `jump_spikes` и `audio`. Если `env.json` в `degraded_missing_deps` или Python/библиотек нет — один раз перепроверь `--self-check`; при недоступности пиши в `[ФАКТЫ]` `DEGRADED (только глазами; замеры выключены)` и **НИКОГДА не выдумывай `%`/WCAG/SSIM**.
+3. **Открой глазами (`read_file`)** оригинал, `_grid.png`, все `_crop_*` (включая `_crop_corner_*`), `_diff.png` и `_filmstrip.png` (для видео).
 4. **Сверь JSON-телеметрию:** `theme_polarity`, `is_blank_or_black`, `white_glare_pct`/`flat_bright_glare_pct`, `magenta_error_pct`, `corner_red_alerts`, `zones_planned`, `boxes` (`cx`, `min_dim_px`, `wcag_contrast_est`, `center_texture_laplacian`), `diff.ssim` и `diff.zone_diffs`.
 
 ---

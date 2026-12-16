@@ -14,7 +14,7 @@
 
 ## Шаг 1. Настройка измерительного прибора (не блокирует работу)
 1. Проверь доступный Python (`python3`, `python`, `py -3`) командой:
-   `<python> "<папка_скилла>/tools/ui_grid_overlay.py" --self-check`
+   `<python> "<папка_скилла>/tools/ui_grid_overlay.py" --self-check` (и при желании проверки видео/анимаций — `<python> "<папка_скилла>/tools/video_motion_qa.py" --self-check`, чтобы увидеть наличие `ffmpeg`, хотя по папке кадров прибор работает и без него).
 2. Если `status == "ready"` — запиши `{"status": "ready", "python_exe": "<путь>"}` в `<папка_скилла>/memory/env.json`.
 3. Если вернулся `degraded_missing_deps` (`pillow` / `numpy`) — попроси разрешения у пользователя создать локальное окружение внутри папки скилла (работает везде, без конфликтов с системным Python):
    - `<python> -m venv "<папка_скилла>/.venv"`
