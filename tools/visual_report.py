@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import html
 import json
+import os
 from collections import deque
 from datetime import datetime
 from pathlib import Path
@@ -28,29 +29,34 @@ except ImportError:
     Image = ImageDraw = ImageFont = None  # type: ignore[assignment]
     _MISSING_DEPS.append("pillow")
 
-FONT_CANDIDATES = [
-    r"C:\Windows\Fonts\segoeui.ttf",
-    r"C:\Windows\Fonts\arial.ttf",
-    "/System/Library/Fonts/Supplemental/Arial.ttf",
-    "/Library/Fonts/Arial.ttf",
-    "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
-    "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
-]
-FONT_BOLD_CANDIDATES = [
-    r"C:\Windows\Fonts\segoeuib.ttf",
-    r"C:\Windows\Fonts\arialbd.ttf",
-    "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
-    "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
-    "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
-]
+def _font_candidates(bold: bool) -> list[Path]:
+    win_fonts = Path(os.environ.get("WINDIR") or os.environ.get("SystemRoot") or r"C:\Windows") / "Fonts"
+    if bold:
+        return [
+            win_fonts / "segoeuib.ttf",
+            win_fonts / "arialbd.ttf",
+            win_fonts / "tahomabd.ttf",
+            Path("/System/Library/Fonts/Supplemental/Arial Bold.ttf"),
+            Path("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"),
+            Path("/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"),
+        ]
+    return [
+        win_fonts / "segoeui.ttf",
+        win_fonts / "arial.ttf",
+        win_fonts / "tahoma.ttf",
+        Path("/System/Library/Fonts/Supplemental/Arial.ttf"),
+        Path("/Library/Fonts/Arial.ttf"),
+        Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"),
+        Path("/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf"),
+    ]
 
 
 def _load_font(size: int, bold: bool = False):
-    cands = (FONT_BOLD_CANDIDATES + FONT_CANDIDATES) if bold else FONT_CANDIDATES
+    cands = _font_candidates(bold) + (_font_candidates(False) if bold else [])
     for fp in cands:
-        if Path(fp).is_file():
+        if fp.is_file():
             try:
-                return ImageFont.truetype(fp, size=size)
+                return ImageFont.truetype(str(fp), size=size)
             except OSError:
                 continue
     return ImageFont.load_default()
